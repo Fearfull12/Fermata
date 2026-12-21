@@ -7,6 +7,7 @@ import org.junit.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -104,6 +105,32 @@ Multi line
 		assertEquals(12 * 60 * 60000, s.getTime());
 		assertEquals(1, s.getDuration());
 		assertEquals("BOTTOM_CENTER\nMulti line", s.getText());
+	}
+
+	@Test
+	public void testVttOptionalHours() throws IOException {
+		var text = """
+				WEBVTT
+
+				00:01.250 --> 00:02.500
+				First cue
+
+				59:59.500 --> 01:00:00.250 align:start
+				Hour boundary
+				""";
+		var grid = FileSubtitles.load(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
+		var cues = grid.get(SubGrid.Position.BOTTOM_CENTER);
+		assertEquals(2, cues.size());
+
+		var first = cues.get(0);
+		assertEquals("First cue", first.getText());
+		assertEquals(1250, first.getTime());
+		assertEquals(1250, first.getDuration());
+
+		var boundary = cues.get(1);
+		assertEquals("Hour boundary", boundary.getText());
+		assertEquals(3599500, boundary.getTime());
+		assertEquals(750, boundary.getDuration());
 	}
 
 	@Test

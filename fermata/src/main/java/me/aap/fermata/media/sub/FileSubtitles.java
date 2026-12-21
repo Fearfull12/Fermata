@@ -55,8 +55,8 @@ public class FileSubtitles {
 	}
 
 	public static SubGrid load(InputStream in) throws IOException {
-		var timePattern = Pattern.compile(
-				"(\\d{2}):(\\d{2}):(\\d{2})[.,](\\d{3})\\s-->\\s(\\d{2}):(\\d{2}):(\\d{2})[.,](\\d{3}).*");
+		var timestamp = "(?:(\\d{2}):)?(\\d{2}):(\\d{2})[.,](\\d{3})";
+		var timePattern = Pattern.compile(timestamp + "\\s-->\\s" + timestamp + ".*");
 
 		try (var r = new Utf8LineReader(in)) {
 			var sb = new StringBuilder();
@@ -102,7 +102,7 @@ public class FileSubtitles {
 	}
 
 	private static long toMillis(String h, String m, String s, String f) {
-		return Long.parseLong(h) * 60 * 60000 + Long.parseLong(m) * 60000 + Long.parseLong(s) * 1000 +
-				Long.parseLong(f);
+		long hours = (h == null) ? 0 : Long.parseLong(h);
+		return hours * 3600000 + Long.parseLong(m) * 60000 + Long.parseLong(s) * 1000 + Long.parseLong(f);
 	}
 }
